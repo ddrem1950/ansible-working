@@ -1,0 +1,25 @@
+---
+- name: Check if a file exists at a given path
+  hosts: all
+  become: true
+  gather_facts: no
+
+  vars:
+    file_path: "{{ lookup('env', 'FILE_PATH') | default('/tmp/sample.txt', true) }}"
+    # This allows default value or can be overridden at runtime
+
+  tasks:
+    - name: Check if file exists
+      stat:
+        path: "{{ file_path }}"
+      register: file_status
+
+    - name: Show file exists message
+      debug:
+        msg: "✅ File {{ file_path }} exists."
+      when: file_status.stat.exists
+
+    - name: Show file missing message
+      debug:
+        msg: "❌ File {{ file_path }} does not exist."
+      when: not file_status.stat.exists
